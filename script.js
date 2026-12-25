@@ -1,11 +1,13 @@
 'use strict';
 
-AOS.init({
-  duration: 700,
-  easing: 'ease-out-cubic',
-  once: true,
-  offset: 80
-});
+if (typeof AOS !== 'undefined') {
+  AOS.init({
+    duration: 700,
+    easing: 'ease-out-cubic',
+    once: true,
+    offset: 80
+  });
+}
 
 const navbar = document.getElementById('navbar');
 const navLinks = document.querySelectorAll('.nav-link');
@@ -168,8 +170,26 @@ form && form.addEventListener('submit', e => {
     return;
   }
 
+  const name = document.getElementById('contactName').value.trim();
+  const email = document.getElementById('contactEmail').value.trim();
+  const phone = document.getElementById('contactPhone').value.trim();
+  const serviceSelect = document.getElementById('contactService');
+  const service = serviceSelect.options[serviceSelect.selectedIndex]?.text || serviceSelect.value;
+  const message = document.getElementById('contactMessage').value.trim();
+
+  const waText = [
+    'Bonjour Coach Imad,',
+    `Nom : ${name}`,
+    `Email : ${email}`,
+    phone ? `Téléphone : ${phone}` : '',
+    `Cours souhaité : ${service}`,
+    `Message : ${message}`
+  ].filter(Boolean).join('\n');
+
   submitBtn.disabled = true;
-  submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours…';
+  submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ouverture de WhatsApp…';
+
+  window.open(`https://wa.me/212721587115?text=${encodeURIComponent(waText)}`, '_blank', 'noopener,noreferrer');
 
   setTimeout(() => {
     submitBtn.innerHTML = '<i class="fas fa-check"></i> Envoyé !';
@@ -180,7 +200,7 @@ form && form.addEventListener('submit', e => {
       submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Envoyer ma demande';
       formSuccess.style.display = 'none';
     }, 5000);
-  }, 1500);
+  }, 800);
 });
 
 /* ========== VIDEO FALLBACK ========== */
@@ -208,7 +228,12 @@ if (profileVideo) {
 /* ========== SMOOTH SCROLL ========== */
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', function (e) {
-    const target = document.querySelector(this.getAttribute('href'));
+    const href = this.getAttribute('href');
+    if (!href || href === '#') {
+      e.preventDefault();
+      return;
+    }
+    const target = document.querySelector(href);
     if (target) {
       e.preventDefault();
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -233,6 +258,7 @@ window.addEventListener('mousemove', e => {
   const mx = (e.clientX / window.innerWidth - 0.5) * 6;
   const my = (e.clientY / window.innerHeight - 0.5) * 6;
   document.querySelectorAll('.gallery-item').forEach((item, i) => {
+    if (item.matches(':hover')) return;
     const dir = i % 2 === 0 ? 1 : -1;
     item.style.transform = `translate(${mx * dir * 0.3}px, ${my * dir * 0.3}px)`;
   });
@@ -244,6 +270,7 @@ window.addEventListener('load', () => {
   animateSkillBars();
   updateActiveNav();
   revealOnScroll();
+  animateSectionLines();
 });
 
 console.log('%c💪 Imad Ech-Chetyoui Portfolio', 'color: #FF6B00; font-size: 1.2rem; font-weight: bold;');
